@@ -1,0 +1,249 @@
+/* ==========================================================================
+   The printable portfolio.
+   Everything for the printed document lives in this file.
+
+   The page colors are fixed (white paper, near-black text) on purpose, so the
+   document looks the same in light mode, dark mode, on screen, and on paper.
+   ========================================================================== */
+
+/* The real printout is built in #print-root. It is never visible on screen. */
+#print-root {
+  display: none;
+}
+
+.pf-doc {
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: #111;
+}
+
+.pf-doc *,
+.pf-doc *::before,
+.pf-doc *::after {
+  box-sizing: border-box;
+}
+
+/* A hidden copy of the content used only to measure how tall each block is. */
+.pf-measure {
+  position: absolute;
+  top: 0;
+  left: -99999px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ----- A sheet of paper ----- */
+.pf-page {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+  background: #fff;
+  padding: var(--pf-top) var(--pf-side) var(--pf-bottom);
+}
+
+/* In the on-screen preview, pages get a soft shadow so they look like paper. */
+.pf-preview .pf-page {
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.25);
+}
+
+/* The space under every block. It is part of the measurement, so keep it here. */
+.pf-block {
+  margin-bottom: 14px;
+}
+
+/* ----- Page number footer ----- */
+.pf-footer {
+  position: absolute;
+  right: var(--pf-side);
+  bottom: 9mm;
+  left: var(--pf-side);
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  border-top: 1px solid #d4d4d4;
+  font-size: 8.5pt;
+  color: #555;
+}
+
+/* ----- Header ----- */
+.pf-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #111;
+}
+
+.pf-name {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 30pt;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+  color: #111;
+}
+
+.pf-title {
+  margin: 6px 0 0;
+  font-size: 11.5pt;
+  color: #333;
+}
+
+.pf-tagline {
+  margin: 4px 0 0;
+  color: #555;
+}
+
+.pf-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 9.5pt;
+}
+
+.pf-contact-label {
+  color: #555;
+}
+
+.pf-photo {
+  flex-shrink: 0;
+  width: 28mm;
+  height: 28mm;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ----- Sections ----- */
+.pf-heading {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #ccc;
+  font-size: 11pt;
+  font-weight: 600;
+  color: #111;
+}
+
+.pf-text {
+  margin: 0 0 6px;
+}
+
+.pf-entry {
+  margin: 0;
+}
+
+.pf-entry-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pf-meta {
+  margin: 0 0 3px;
+  font-size: 9.5pt;
+  color: #555;
+}
+
+/* ----- Project cards ----- */
+.pf-card {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.pf-card-title {
+  margin: 0;
+  font-size: 11pt;
+  font-weight: 600;
+}
+
+.pf-card-text {
+  margin: 4px 0 0;
+}
+
+.pf-links {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 9.5pt;
+}
+
+.pf-shot {
+  margin-top: 8px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  background: #f2f2f2;
+}
+
+.pf-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-doc a {
+  color: #111;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   When printing: hide the whole desktop and show only the document.
+   (The paper size is set from PrintRoot.jsx, because it can be A4 or Letter.)
+   ========================================================================== */
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Everything in the app: desktop, icons, dock, windows, chat, pet, notifications. */
+  #root,
+  .pf-measure {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+  }
+
+  .pf-doc {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* One sheet per page, no shadow, no gap. */
+  .pf-page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pf-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Never split these across pages. */
+  .pf-card,
+  .pf-entry,
+  .pf-header {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pf-doc a {
+    text-decoration: none;
+  }
+}

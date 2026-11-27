@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Lets us write dark-mode styles (dark:bg-...) based on a "dark" class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design tokens: the single source of truth for colors ---------- */
+:root {
+  --bg-main: #F5F5F3;
+  --bg-surface: #FFFFFF;
+  --text-primary: #222222;
+  /* Was #777777 (about 4.1:1 on the background, below the 4.5:1 AA minimum for small text).
+     #6B6B6B is about 4.9:1. */
+  --text-secondary: #6B6B6B;
+  --border: #E5E5E5;
+  --accent: #A7A7A7;
+  --window-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+.dark {
+  --bg-main: #171717;
+  --bg-surface: #222222;
+  --text-primary: #F5F5F5;
+  --text-secondary: #A0A0A0;
+  --border: #353535;
+  --accent: #A7A7A7;
+  --window-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- Turns the tokens into Tailwind classes ----------
+   bg-desktop, bg-surface, text-ink, text-ink-muted, border-line,
+   text-accent, shadow-window, rounded-window, rounded-control,
+   font-sans, font-display, accent-ink */
+@theme inline {
+  --color-desktop: var(--bg-main);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+
+  --shadow-window: var(--window-shadow);
+
+  --radius-window: 12px;
+  --radius-control: 8px;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+}
+
+/* ---------- Base styles ---------- */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  /* On phones, 100dvh follows the visible screen as the address bar shows and hides,
+     so the dock never ends up hidden below it. Older browsers ignore this and use 100%. */
+  #root {
+    height: 100dvh;
+  }
+
+  body {
+    @apply m-0 overflow-hidden bg-desktop font-sans text-ink antialiased;
+    overscroll-behavior: none; /* An OS desktop shouldn't bounce-scroll. */
+    touch-action: manipulation; /* No double-tap zoom delay on touch screens. */
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+
+  /* Respect people who ask their device for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The same idea, switched on by Settings > Desktop > Desktop animations. */
+html.no-animations *,
+html.no-animations *::before,
+html.no-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* iPhones zoom the page when you tap a text field whose text is smaller than 16px.
+   On touch screens we use 16px in fields so that never happens. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Hides a scrollbar but keeps scrolling working (used by the dock on phones). */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
